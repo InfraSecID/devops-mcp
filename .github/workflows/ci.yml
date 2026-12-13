@@ -121,7 +121,7 @@ jobs:
           skip-dirs: node_modules,tests,dist,coverage
 
       - name: Gitleaks (secret detection)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
