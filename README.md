@@ -322,5 +322,3 @@ Documented design decisions made while building this server:
 ## License
 
 MIT — see [LICENSE](LICENSE).
-# devops-mcp
-# devops-mcp
