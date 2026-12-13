@@ -1,0 +1,8 @@
+#!/bin/sh
+# Test shim for `conftest test --output json`.
+set -eu
+
+cat <<'JSON'
+{"results":[{"file":"/k8s/deployment.yaml","filename":"/k8s/deployment.yaml","failures":["containers must not run as root","memory limits must be set"],"warnings":["consider using a read-only root filesystem"],"successes":12}]}
+JSON
+exit 1

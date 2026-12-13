@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test shim for `tfsec`.
+set -eu
+
+cat <<'JSON'
+{"results":[{"rule_id":"aws-s3-enable-bucket-logging","rule_description":"S3 bucket should have access logging enabled","severity":"MEDIUM","location":{"filename":"/infra/s3.tf","start_line":12},"resource":"aws_s3_bucket.logs","description":"Enable server access logging"}]}
+JSON

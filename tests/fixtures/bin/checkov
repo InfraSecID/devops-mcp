@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test shim for `checkov`.
+set -eu
+
+cat <<'JSON'
+{"results":{"failed_checks":[{"check_id":"CKV_AWS_18","check_name":"Ensure the S3 bucket has access logging enabled","severity":"MEDIUM","file_path":"/infra/s3.tf","resource":"aws_s3_bucket.logs","guidelines":"Enable server access logging on the bucket"},{"check_id":"CKV_K8S_20","check_name":"Container should not be privileged","severity":"HIGH","file_path":"/k8s/deployment.yaml","resource":"api-deployment","guidelines":"Set securityContext.privileged to false"}]},"summary":{"passed":41,"failed":2,"skipped":3}}
+JSON

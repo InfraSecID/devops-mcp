@@ -1,0 +1,30 @@
+# Gitleaks configuration for devops-mcp.
+#
+# The default ruleset is kept (`useDefault = true`); we only add narrowly
+# scoped allowlists for content that *intentionally* contains fake secrets:
+# scanner fixtures, redaction tests and build output.
+
+title = "devops-mcp"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Scanner fixtures contain planted FAKE secrets on purpose (devsecops.scan.secrets needs something to find)"
+paths = ['''tests/fixtures/.*''']
+
+[[allowlists]]
+description = "Tests assert that fake credentials are detected and redacted"
+paths = ['''tests/.*''']
+
+[[allowlists]]
+description = "Fake token used by the redaction self-test (src/selftest.ts)"
+regexes = ['''abcd1234efgh5678ijkl''']
+
+[[allowlists]]
+description = "Build output (never committed, scanned in local runs only)"
+paths = ['''dist/.*''', '''coverage/.*''']
+
+[[allowlists]]
+description = "Documented placeholder values in the environment template"
+paths = ['''\.env\.example$''']

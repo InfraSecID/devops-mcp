@@ -1,0 +1,31 @@
+#!/bin/sh
+# Test shim for `kubectl` — prints fixture output so integration tests are hermetic.
+set -eu
+
+case "${1:-}" in
+  get)
+    cat <<'JSON'
+{"kind":"PodList","items":[{"metadata":{"name":"api-7d9f8c6b5-abc12","labels":{"app":"api"},"creationTimestamp":"2026-12-13T09:00:00Z"},"spec":{"nodeName":"node-1"},"status":{"phase":"Running","containerStatuses":[{"ready":true,"restartCount":0}]}},{"metadata":{"name":"worker-6f7d9b8c4-def34","creationTimestamp":"2026-12-13T10:00:00Z"},"spec":{"nodeName":"node-2"},"status":{"phase":"CrashLoopBackOff","containerStatuses":[{"ready":false,"restartCount":7}]}}]}
+JSON
+    ;;
+  describe)
+    echo "Name:         ${3:-unknown}"
+    echo "Namespace:    default"
+    echo "Status:       Running"
+    echo "Restart Count: 0"
+    ;;
+  logs)
+    echo "2026-12-13T10:00:00Z INFO  starting api server"
+    echo "2026-12-13T10:00:01Z ERROR database connection refused"
+    ;;
+  rollout)
+    echo "deployment \"${3:-unknown}\" successfully rolled out"
+    ;;
+  apply)
+    echo "deployment.apps/api configured"
+    ;;
+  *)
+    echo "kubectl shim: unsupported command: $*" >&2
+    exit 1
+    ;;
+esac

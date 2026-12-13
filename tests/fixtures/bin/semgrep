@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test shim for `semgrep scan --json`.
+set -eu
+
+cat <<'JSON'
+{"version":"1.60.0","results":[{"check_id":"python.lang.security.audit.eval-detected","path":"src/app.py","start":{"line":42,"col":5},"end":{"line":42,"col":20},"extra":{"message":"Detected calls to eval()","severity":"error","confidence":"high","metadata":{"cwe":["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"],"owasp-top-ten":["A1: Injection"],"references":["https://example.com/eval-injection"]}}},{"check_id":"generic.secrets.security.detected-jwt","path":"tests/fixtures/legacy.py","start":{"line":7,"col":10},"end":{"line":7,"col":60},"extra":{"message":"JWT token detected","severity":"warning","confidence":"medium","metadata":{"cwe":["CWE-798: Use of Hard-coded Credentials"],"owasp":["A2: Cryptographic Failures"]}}}],"errors":[]}
+JSON

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test shim for `syft` (image SBOM).
+set -eu
+
+cat <<'JSON'
+{"bomFormat":"CycloneDX","specVersion":"1.5","version":1,"components":[{"type":"library","name":"alpine-baselayout","version":"3.4.3-r1"}]}
+JSON

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test shim for `trivy` (image + fs scans).
+set -eu
+
+cat <<'JSON'
+{"SchemaVersion":2,"ArtifactName":"ghcr.io/acme/api:1.2.3","Results":[{"Target":"ghcr.io/acme/api:1.2.3 (alpine 3.19)","Vulnerabilities":[{"VulnerabilityID":"CVE-2024-1111","PkgName":"openssl","Severity":"CRITICAL","InstalledVersion":"3.1.4-r0","FixedVersion":"3.1.5-r0","Title":"OpenSSL use-after-free","PrimaryURL":"https://avd.aquasec.com/cve/CVE-2024-1111"},{"VulnerabilityID":"CVE-2024-2222","PkgName":"zlib","Severity":"HIGH","InstalledVersion":"1.2.13","FixedVersion":"1.2.14","Title":"zlib memory corruption","PrimaryURL":"https://avd.aquasec.com/cve/CVE-2024-2222"}]}]}
+JSON

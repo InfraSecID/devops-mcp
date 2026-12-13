@@ -1,0 +1,22 @@
+#!/bin/sh
+# Test shim for `docker`.
+set -eu
+
+case "${1:-}" in
+  ps)
+    printf '%s\n' '{"ID":"abc123def456","Names":"/api","Image":"ghcr.io/acme/api:1.2.3","Status":"Up 3 hours","State":"running","Ports":"8080->8080/tcp"}'
+    printf '%s\n' '{"ID":"789abc012def","Names":"/worker","Image":"ghcr.io/acme/worker:1.2.3","Status":"Exited (0) 2 hours ago","State":"exited","Ports":""}'
+    ;;
+  logs)
+    echo "worker: processed job id=42"
+    ;;
+  inspect)
+    cat <<'JSON'
+[{"State":{"Status":"running","RestartCount":2,"StartedAt":"2026-12-13T08:00:00Z","Health":{"Status":"healthy"}},"Config":{"Image":"ghcr.io/acme/api:1.2.3","Env":["PATH=/usr/bin","API_TOKEN=super-secret-value"]}}]
+JSON
+    ;;
+  *)
+    echo "docker shim: unsupported command: $*" >&2
+    exit 1
+    ;;
+esac

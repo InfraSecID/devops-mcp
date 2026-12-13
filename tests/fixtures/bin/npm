@@ -1,0 +1,22 @@
+#!/bin/sh
+# Test shim for `npm` (audit / outdated only) — hermetic integration runs.
+set -eu
+
+case "${1:-}" in
+  audit)
+    cat <<'JSON'
+{"auditReportVersion":2,"vulnerabilities":{"lodash":{"via":[{"type":"advisory","source":1065,"name":"lodash","dependency":"lodash","title":"Prototype Pollution","url":"https://github.com/advisories/GHSA-35jh-r3h4-6jhm","severity":"high","cwe":["CWE-1321"],"cvss":{"score":7.3}}],"range":"<4.17.21","nodes":["node_modules/lodash"],"fixAvailable":{"name":"lodash","version":"4.17.21","isSemverMajor":true}},"minimist":{"via":["minimist prototype pollution"],"range":"<1.2.6","nodes":["node_modules/minimist"],"fixAvailable":true}},"metadata":{"vulnerabilities":{"info":0,"low":0,"moderate":0,"high":1,"critical":1,"total":2}}}
+JSON
+    exit 1
+    ;;
+  outdated)
+    cat <<'JSON'
+{"lodash":{"current":"4.17.20","wanted":"4.17.21","latest":"4.17.21","location":"node_modules/lodash","type":"dependencies","isSemverMajor":false},"express":{"current":"4.16.0","wanted":"4.21.2","latest":"5.1.0","location":"node_modules/express","type":"dependencies","isSemverMajor":true}}
+JSON
+    exit 1
+    ;;
+  *)
+    echo "npm shim: unsupported command: $*" >&2
+    exit 1
+    ;;
+esac

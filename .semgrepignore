@@ -1,0 +1,12 @@
+# Semgrep ignore file — keeps CI signal high by skipping content that is
+# *supposed* to look vulnerable or to contain fake secrets.
+node_modules/
+dist/
+coverage/
+.git/
+# Planted fake secrets / intentionally vulnerable snippets used as test input.
+tests/fixtures/
+tests/unit/redact.test.ts
+tests/unit/secrets.test.ts
+tests/unit/tools-devsecops.test.ts
+tests/integration/

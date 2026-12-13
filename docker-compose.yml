@@ -1,0 +1,42 @@
+services:
+  devops-mcp:
+    build:
+      context: .
+      target: runtime
+    image: devops-mcp:local
+    container_name: devops-mcp
+    # MCP over stdio is the default; uncomment for the HTTP transport.
+    # command: ["--http", "--port", "3000"]
+    stdin_open: true
+    tty: false
+    environment:
+      NODE_ENV: production
+      REPO_ROOT: /workspace
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ALLOW_WRITE: ${ALLOW_WRITE:-false}
+      TARGET_ALLOWLIST: ${TARGET_ALLOWLIST:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-10}
+      EXEC_TIMEOUT_MS: ${EXEC_TIMEOUT_MS:-30000}
+      HTTP_TIMEOUT_MS: ${HTTP_TIMEOUT_MS:-30000}
+      CI_PROVIDER: ${CI_PROVIDER:-github}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      DEPLOY_APPROVAL_TOKEN: ${DEPLOY_APPROVAL_TOKEN:-}
+      DEPLOY_WEBHOOK_URL: ${DEPLOY_WEBHOOK_URL:-}
+    volumes:
+      - ${SCAN_ROOT:-.}:/workspace:ro
+    # ports:
+    #   - "127.0.0.1:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'node', 'dist/index.js', '--selftest']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s

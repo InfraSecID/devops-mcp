@@ -1,0 +1,12 @@
+{
+  "name": "fixture-app",
+  "version": "1.4.2",
+  "license": "MIT",
+  "dependencies": {
+    "lodash": "^4.17.20",
+    "express": "^4.16.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.7"
+  }
+}

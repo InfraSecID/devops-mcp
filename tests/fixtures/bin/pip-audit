@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test shim for `pip-audit`.
+set -eu
+
+cat <<'JSON'
+{"vulnerabilities":[{"id":"GHSA-w32h-67jj-5v2x","name":"requests","version":"2.25.0","fix_versions":["2.31.0"],"description":"Requests Proxy-Authorization header leak on redirect"}]}
+JSON
