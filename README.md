@@ -1,5 +1,11 @@
 # devops-mcp
 
+[![CI](https://github.com/InfraSecID/devops-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/InfraSecID/devops-mcp/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/InfraSecID/devops-mcp)](https://github.com/InfraSecID/devops-mcp/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/)
+[![MCP](https://img.shields.io/badge/MCP-server-blue.svg)](https://modelcontextprotocol.io/)
+
 **Production-grade Model Context Protocol server that merges three domains —
 DevOps, DevSecOps and BugHunter — into 22 tools, 4 resources and 3 prompts.**
 
@@ -10,6 +16,16 @@ GitHub Actions · Docker
 npm ci && npm run build && node dist/index.js --selftest
 # { "ok": true, "checks": [ ... ] }
 ```
+
+## Why `devops-mcp`?
+
+`devops-mcp` gives AI agents a single, unified MCP interface to 22 DevOps,
+DevSecOps and BugHunter tools — from Kubernetes diagnostics and CI/CD checks to
+security scanning and bug-hunting workflows. It is built for safety first:
+mutating operations are dry-run by default, fuzzing is restricted to an
+allowlist, and secrets are redacted from tool output. That means you can let
+agents investigate and remediate infrastructure without giving them unguarded
+access to your environment.
 
 ---
 
@@ -34,7 +50,7 @@ npm ci && npm run build && node dist/index.js --selftest
 ## Quick start
 
 ```bash
-git clone <repo> && cd devops-mcp
+git clone https://github.com/InfraSecID/devops-mcp.git && cd devops-mcp
 npm ci
 npm run build
 
@@ -48,7 +64,21 @@ node dist/index.js
 
 ### Registering with an MCP host
 
-**Claude Desktop / `claude_desktop_config.json`:**
+All AI clients below use the **same configuration pattern**: they launch
+`node /absolute/path/to/devops-mcp/dist/index.js` over **stdio** and pass the
+environment variables. Run `npm run build` first so the `dist/` directory exists
+before registering the server.
+
+The examples use safe defaults: `TARGET_ALLOWLIST` is restricted to localhost
+and `ALLOW_WRITE` is `false` (read-only / dry-run). Replace
+`/absolute/path/to/devops-mcp` and `/absolute/path/to/your/repo` with your real
+paths.
+
+#### Claude Desktop (`claude_desktop_config.json`)
+
+Location: `~/Library/Application Support/Claude/claude_desktop_config.json`
+(macOS), `%APPDATA%\Claude\claude_desktop_config.json` (Windows), or
+`~/.config/Claude/claude_desktop_config.json` (Linux).
 
 ```json
 {
@@ -66,14 +96,176 @@ node dist/index.js
 }
 ```
 
-**`opencode.json` / other hosts:** the same `command` + `args` shape.
+Restart Claude Desktop after saving the file.
 
-**HTTP transport:**
+#### Claude Code (CLI)
+
+```bash
+claude mcp add devops-mcp \
+  --env REPO_ROOT=/absolute/path/to/your/repo \
+  --env TARGET_ALLOWLIST=127.0.0.1,localhost \
+  --env ALLOW_WRITE=false \
+  -- node /absolute/path/to/devops-mcp/dist/index.js
+```
+
+Add `--scope user` to make the server available across projects, or
+`--scope project` to share it via `.mcp.json`. Verify with
+`claude mcp list`.
+
+#### Cursor (`.cursor/mcp.json` or Settings → MCP)
+
+Create `.cursor/mcp.json` in your project (or edit the global MCP config via
+**Settings → MCP**):
+
+```json
+{
+  "mcpServers": {
+    "devops-mcp": {
+      "command": "node",
+      "args": ["/absolute/path/to/devops-mcp/dist/index.js"],
+      "env": {
+        "REPO_ROOT": "/absolute/path/to/your/repo",
+        "TARGET_ALLOWLIST": "127.0.0.1,localhost",
+        "ALLOW_WRITE": "false"
+      }
+    }
+  }
+}
+```
+
+#### VS Code / GitHub Copilot (`.vscode/mcp.json`)
+
+VS Code uses a `servers` key and an explicit `type`:
+
+```json
+{
+  "servers": {
+    "devops-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/devops-mcp/dist/index.js"],
+      "env": {
+        "REPO_ROOT": "/absolute/path/to/your/repo",
+        "TARGET_ALLOWLIST": "127.0.0.1,localhost",
+        "ALLOW_WRITE": "false"
+      }
+    }
+  }
+}
+```
+
+You can also run **MCP: Add Server** from the Command Palette and choose stdio.
+
+#### Windsurf (`~/.codeium/windsurf/mcp_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "devops-mcp": {
+      "command": "node",
+      "args": ["/absolute/path/to/devops-mcp/dist/index.js"],
+      "env": {
+        "REPO_ROOT": "/absolute/path/to/your/repo",
+        "TARGET_ALLOWLIST": "127.0.0.1,localhost",
+        "ALLOW_WRITE": "false"
+      }
+    }
+  }
+}
+```
+
+You can also open **Windsurf Settings → Cascade → MCP Servers** and add the
+same JSON entry.
+
+#### Cline / Roo Code (`cline_mcp_settings.json` / MCP settings JSON)
+
+In Cline or Roo Code, open **MCP Servers → Configure MCP Servers** and add:
+
+```json
+{
+  "mcpServers": {
+    "devops-mcp": {
+      "command": "node",
+      "args": ["/absolute/path/to/devops-mcp/dist/index.js"],
+      "env": {
+        "REPO_ROOT": "/absolute/path/to/your/repo",
+        "TARGET_ALLOWLIST": "127.0.0.1,localhost",
+        "ALLOW_WRITE": "false"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+Roo Code stores the same shape in its `cline_mcp_settings.json` file.
+
+#### OpenCode / Generic stdio MCP Host (`opencode.json` or `mcpServers`)
+
+For OpenCode, add the server to `opencode.json`:
+
+```json
+{
+  "mcp": {
+    "devops-mcp": {
+      "type": "local",
+      "command": [
+        "node",
+        "/absolute/path/to/devops-mcp/dist/index.js"
+      ],
+      "enabled": true,
+      "environment": {
+        "REPO_ROOT": "/absolute/path/to/your/repo",
+        "TARGET_ALLOWLIST": "127.0.0.1,localhost",
+        "ALLOW_WRITE": "false"
+      }
+    }
+  }
+}
+```
+
+For any other host that follows the standard MCP `mcpServers` format, use the
+same `command` + `args` + `env` structure shown in the Claude Desktop example.
+
+#### Streamable HTTP Mode
+
+For hosts or custom AI agents that connect over HTTP instead of spawning a
+stdio process, start the server in HTTP mode:
 
 ```bash
 node dist/index.js --http --port 3000
 # POST http://127.0.0.1:3000/mcp   (Streamable HTTP, JSON response mode)
 ```
+
+Then point the client at `http://127.0.0.1:3000/mcp`. For example, a generic
+MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "devops-mcp": {
+      "url": "http://127.0.0.1:3000/mcp"
+    }
+  }
+}
+```
+
+Or in VS Code `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "devops-mcp": {
+      "type": "http",
+      "url": "http://127.0.0.1:3000/mcp"
+    }
+  }
+}
+```
+
+Keep the HTTP endpoint bound to localhost and behind your own network controls
+when exposing it beyond your machine.
 
 ---
 
